@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.10.35122.118
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "xlsToxlsx", "xlsToxlsx.csproj", "{A55EBC82-7832-4C7C-B8EC-8177E7EFDEDA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A55EBC82-7832-4C7C-B8EC-8177E7EFDEDA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A55EBC82-7832-4C7C-B8EC-8177E7EFDEDA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A55EBC82-7832-4C7C-B8EC-8177E7EFDEDA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A55EBC82-7832-4C7C-B8EC-8177E7EFDEDA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {D9F15385-86DA-4DCF-A096-67DFA7215E40}
+	EndGlobalSection
+EndGlobal
