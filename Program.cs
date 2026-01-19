@@ -45,7 +45,7 @@ namespace XlsToXlsxConverter
             if (!File.Exists(inputPath))
                 throw new FileNotFoundException($"Файл не найден: {inputPath}");
 
-            // Проверяем расширение и размер файла
+            // Проверяем расширение
             if (!inputPath.EndsWith(".xls", StringComparison.OrdinalIgnoreCase))
                 throw new ArgumentException("Файл должен иметь расширение .xls");
 
