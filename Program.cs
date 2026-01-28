@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
+using NPOI.XSSF.Streaming;
 using NPOI.XSSF.UserModel;
 
 namespace XlsToXlsxConverter
@@ -14,7 +15,7 @@ namespace XlsToXlsxConverter
             // Проверяем аргументы командной строки
             if (args.Length == 0)
             {
-                Console.WriteLine("Использование: XlsToXlsxConverter.exe \"C:\\git\\xlsToxlsx\\12504 от 29.12 Смоленск.xls\"");
+                Console.WriteLine("Использование: XlsToXlsxConverter.exe \"C:\\git\\xlsToxlsx\\471 от 12.01 Юлия.xls");
                 return;
             }
 
@@ -60,12 +61,13 @@ namespace XlsToXlsxConverter
             }
 
             // Читаем XLS файл как HSSFWorkbook (.xls - Excel 97-2003)
-            using (var fs = new FileStream(inputPath, FileMode.Open, FileAccess.Read))
+            //using (var fs = new FileStream(inputPath, FileMode.Open, FileAccess.Read))
+            using (var fsIn = new FileStream(inputPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 64 * 1024, true))
             {
                 HSSFWorkbook hssfWorkbook;
                 try
                 {
-                    hssfWorkbook = new HSSFWorkbook(fs);
+                    hssfWorkbook = new HSSFWorkbook(fsIn);
                 }
                 catch (Exception ex)
                 {
@@ -73,34 +75,39 @@ namespace XlsToXlsxConverter
                 }
 
                 // Создаем новый XSSFWorkbook (.xlsx - Excel 2007+)
-                using (var xssfWorkbook = new XSSFWorkbook())
+                using (var xssfWorkbook = new SXSSFWorkbook(100))
                 {
                     // Копируем все листы
                     for (int i = 0; i < hssfWorkbook.NumberOfSheets; i++)
                     {
-                        ISheet srcSheet = hssfWorkbook.GetSheetAt(i);
-                        XSSFSheet destSheet = (XSSFSheet)xssfWorkbook.CreateSheet(srcSheet.SheetName);
+                        //ISheet srcSheet = hssfWorkbook.GetSheetAt(i);
+                        //XSSFSheet destSheet = (XSSFSheet)xssfWorkbook.CreateSheet(srcSheet.SheetName);
+                        var src = hssfWorkbook.GetSheetAt(i);
+                        var dest = xssfWorkbook.CreateSheet(src.SheetName);
+                        CopySheet(src, dest, hssfWorkbook, xssfWorkbook);
 
-                        CopySheet(srcSheet, destSheet, hssfWorkbook, xssfWorkbook);
+                       // CopySheet(srcSheet, destSheet, hssfWorkbook, xssfWorkbook);
                     }
 
                     // Сохраняем XLSX файл
-                    using (var outputFs = new FileStream(outputPath, FileMode.Create, FileAccess.Write))
+                    using (var fsOut = new FileStream(outputPath, FileMode.Create, FileAccess.Write,
+     FileShare.None, bufferSize: 128 * 1024, useAsync: true))
                     {
-                        xssfWorkbook.Write(outputFs);
+                        xssfWorkbook.Write(fsOut);
                     }
+                    xssfWorkbook.Dispose();
                 }
             }
 
             Console.WriteLine($"  -> {outputPath}");
         }
 
-        static void CopySheet(ISheet srcSheet, XSSFSheet destSheet, IWorkbook srcWorkbook, IWorkbook destWorkbook)
+        static void CopySheet(ISheet srcSheet, ISheet destSheet, IWorkbook srcWorkbook, IWorkbook destWorkbook)
         {
             // Копируем настройки листа
             destSheet.IsSelected = srcSheet.IsSelected;
             destSheet.DefaultColumnWidth = srcSheet.DefaultColumnWidth;
-            destSheet.DefaultRowHeightInPoints = srcSheet.DefaultRowHeightInPoints;
+           // destSheet.DefaultRowHeightInPoints = srcSheet.DefaultRowHeightInPoints;
 
             // Копируем строки 
             for (int rowIdx = 0; rowIdx <= srcSheet.LastRowNum; rowIdx++)
@@ -177,7 +184,7 @@ namespace XlsToXlsxConverter
                         destSheet.SetColumnWidth(col, srcSheet.GetColumnWidth(col));
                     }
                     // Авторазмер колонок
-                    destSheet.AutoSizeColumn(0);
+                    //destSheet.AutoSizeColumn(0);
                 }
             }
 
